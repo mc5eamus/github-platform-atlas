@@ -1,0 +1,20 @@
+{
+  "name": "github-platform-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Content-first GitHub platform discovery map with a standalone browser build.",
+  "scripts": {
+    "validate": "node scripts/validate-content.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "npm run validate && npm run build"
+  },
+  "dependencies": {
+    "marked": "^16.2.1",
+    "sanitize-html": "^2.17.0",
+    "yaml": "^2.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

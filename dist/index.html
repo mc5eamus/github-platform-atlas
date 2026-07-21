@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Platform Atlas</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --panel: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --panel: #161b22;
+        --text: #f0f6fc;
+        --muted: #9198a1;
+        --border: #3d444d;
+        --accent: #58a6ff;
+        --accent-soft: #0c2d4a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--accent); }
+    .app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    header { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--panel); }
+    .brand { font-weight: 700; letter-spacing: -.01em; }
+    .brand small { display: block; color: var(--muted); font-weight: 400; }
+    .search { width: min(380px, 46vw); padding: 9px 12px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 0; }
+    aside { padding: 18px; border-right: 1px solid var(--border); background: var(--panel); }
+    .switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 18px; }
+    button { cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; }
+    button:hover { border-color: var(--accent); }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 2px; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .nav-title { margin: 18px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-list button { border: 0; text-align: left; padding: 8px; }
+    .nav-list button.active { background: var(--accent-soft); color: var(--text); }
+    main { padding: clamp(20px, 4vw, 52px); overflow: auto; }
+    .content { width: min(830px, 100%); margin: 0 auto; }
+    .breadcrumb { margin-bottom: 10px; color: var(--muted); font-size: 13px; }
+    .card { padding: clamp(22px, 4vw, 38px); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 30px rgb(0 0 0 / .06); }
+    .meta, .tags, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 12px; }
+    h1 { margin: 10px 0 8px; font-size: clamp(28px, 5vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
+    .summary { max-width: 66ch; color: var(--muted); font-size: 18px; }
+    .section-label { margin: 24px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .body { margin-top: 30px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .body h2 { margin-top: 28px; font-size: 20px; }
+    .relationships { display: grid; gap: 8px; margin-top: 8px; }
+    .relationship { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
+    .relationship:first-child { border-top: 0; }
+    .relationship span { color: var(--muted); font-size: 13px; }
+    .relationship button { border: 0; padding: 4px 0; text-align: left; color: var(--accent); }
+    .sources { margin-top: 22px; color: var(--muted); font-size: 13px; }
+    .tour-step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); }
+    .tour-step:first-child { border-top: 0; }
+    .step-number { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); font-weight: 700; }
+    .tour-step button { border: 0; padding: 0; color: var(--accent); text-align: left; font-weight: 700; }
+    .tour-step p { margin: 3px 0 0; color: var(--muted); }
+    .empty { padding: 30px; color: var(--muted); text-align: center; }
+    @media (max-width: 720px) {
+      header { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--border); }
+      .nav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding: 18px 12px 36px; }
+      .relationship { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">GitHub Platform Atlas<small>Start with outcomes. Explore connections. Go deeper.</small></div>
+      <label><span hidden>Search cards</span><input id="search" class="search" type="search" placeholder="Search outcomes and capabilities"></label>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="switcher" aria-label="Browse mode">
+          <button id="cardsMode" class="active" type="button">Cards</button>
+          <button id="toursMode" type="button">Tours</button>
+        </div>
+        <div id="navigation"></div>
+      </aside>
+      <main><div id="content" class="content" aria-live="polite"></div></main>
+    </div>
+  </div>
+  <script id="atlas-data" type="application/json">{"generated":"2026-07-21T09:39:32.307Z","cards":[{"id":"accelerate-software-delivery","title":"Accelerate software delivery","type":"outcome","summary":"Move ideas from code to production faster by standardizing and automating build, test, approval, and deployment processes.","depth":"overview","audiences":["engineering-leader","platform-engineer"],"intents":["standardize-ci-cd","improve-time-to-market"],"maturity":["exploring","adopting"],"helps_with":["Shorter and more predictable delivery cycles","Reduced manual work","Reusable delivery practices"],"enabled_by":["GitHub Actions","Reusable workflows","Environments","Runners"],"relationships":[{"type":"deeper","target":"continuous-delivery-automation"},{"type":"adjacent","target":"reduce-software-supply-chain-risk"},{"type":"governed-by","target":"govern-developer-platform-at-scale"}],"sources":[{"title":"GitHub Actions documentation","url":"https://docs.github.com/en/actions"},{"title":"Continuous integration","url":"https://docs.github.com/en/actions/get-started/continuous-integration"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Delivery speed depends not only on how quickly developers write code, but on how reliably the organization can build, test, review, and release it. Shared automation turns successful team practices into repeatable platform capabilities.\u003c/p>\n\u003ch2>Business value\u003c/h2>\n\u003cul>\n\u003cli>Shorter feedback loops between an idea and a usable release\u003c/li>\n\u003cli>More consistent quality controls across teams\u003c/li>\n\u003cli>Less effort spent maintaining disconnected delivery tooling\u003c/li>\n\u003cli>Greater visibility into where software delivery slows down\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Standardization must leave room for legitimate workload differences.\u003c/li>\n\u003cli>Runner strategy affects connectivity, security, scalability, and cost.\u003c/li>\n\u003cli>Reusable workflows require ownership and a controlled evolution model.\u003c/li>\n\u003c/ul>\n","file":"content/topics/business/accelerate-software-delivery.md"},{"id":"govern-developer-platform-at-scale","title":"Govern the developer platform at scale","type":"outcome","summary":"Give development teams autonomy within consistent enterprise boundaries for identity, access, security, automation, compliance, and platform usage.","depth":"overview","audiences":["engineering-leader","platform-engineer","security-leader"],"intents":["govern-github-enterprise","meet-compliance-requirements"],"maturity":["adopting","scaling","optimizing"],"helps_with":["Consistent enterprise controls","Auditability","Delegated administration"],"enabled_by":["Enterprise accounts","Organizations and teams","Identity and access management","Enterprise policies","Audit logs"],"relationships":[{"type":"deeper","target":"enterprise-governance"},{"type":"adjacent","target":"reduce-software-supply-chain-risk"},{"type":"adjacent","target":"scale-collaboration-and-reuse"}],"sources":[{"title":"Concepts for enterprises","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/concepts"},{"title":"Security and compliance","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/security-and-compliance"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Enterprise governance defines the boundaries within which teams can work independently. Effective governance combines centrally managed controls with delegated responsibility, traceability, and clear ownership.\u003c/p>\n\u003ch2>Business value\u003c/h2>\n\u003cul>\n\u003cli>Consistent controls across organizations and repositories\u003c/li>\n\u003cli>Centralized identity and user lifecycle integration\u003c/li>\n\u003cli>Audit evidence for operational and compliance needs\u003c/li>\n\u003cli>Delegation without giving every administrator unrestricted access\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Start from decision rights and risks, not a list of settings.\u003c/li>\n\u003cli>Avoid controls that unnecessarily prevent collaboration or automation.\u003c/li>\n\u003cli>Design organization and team boundaries to support both ownership and discovery.\u003c/li>\n\u003c/ul>\n","file":"content/topics/business/govern-developer-platform-at-scale.md"},{"id":"increase-developer-productivity-with-ai","title":"Increase developer productivity with AI","type":"outcome","summary":"Reduce repetitive development work and help developers spend more time on problem-solving, design, review, and innovation.","depth":"overview","audiences":["engineering-leader","developer","platform-engineer"],"intents":["adopt-ai-assisted-development","improve-developer-experience"],"maturity":["exploring","adopting"],"helps_with":["Faster implementation and code comprehension","Reduced development friction","Consistent access to contextual assistance"],"enabled_by":["GitHub Copilot","Copilot Chat","Copilot coding agent","Copilot usage metrics"],"relationships":[{"type":"deeper","target":"ai-assisted-development"},{"type":"adjacent","target":"accelerate-software-delivery"},{"type":"governed-by","target":"govern-developer-platform-at-scale"}],"sources":[{"title":"What is GitHub Copilot?","url":"https://docs.github.com/en/copilot/get-started/what-is-github-copilot"},{"title":"GitHub Copilot usage metrics","url":"https://docs.github.com/en/copilot/concepts/copilot-usage-metrics/copilot-metrics"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>AI assistance can support work across the development lifecycle, from understanding unfamiliar code to implementing changes and reviewing pull requests. Value depends on adoption, appropriate use, and integration into real engineering workflows rather than seat assignment alone.\u003c/p>\n\u003ch2>Business value\u003c/h2>\n\u003cul>\n\u003cli>Less time spent on repetitive or unfamiliar development tasks\u003c/li>\n\u003cli>Faster movement through implementation and review\u003c/li>\n\u003cli>Additional support for learning and navigating codebases\u003c/li>\n\u003cli>Measurable signals for adoption and engagement\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Define which outcomes matter before selecting adoption metrics.\u003c/li>\n\u003cli>Align policies and enablement so governance supports productive use.\u003c/li>\n\u003cli>Treat generated output as software that still requires engineering review.\u003c/li>\n\u003c/ul>\n","file":"content/topics/business/increase-developer-productivity-with-ai.md"},{"id":"reduce-software-supply-chain-risk","title":"Reduce software supply-chain risk","type":"outcome","summary":"Identify and address risks in source code, credentials, dependencies, build processes, and released artifacts without separating security from development.","depth":"overview","audiences":["security-leader","engineering-leader","platform-engineer"],"intents":["secure-software-supply-chain","shift-security-left"],"maturity":["exploring","adopting","scaling"],"helps_with":["Earlier risk detection","Faster remediation","Release integrity"],"enabled_by":["GitHub Code Security","GitHub Secret Protection","Dependabot","Artifact attestations","Security overview"],"relationships":[{"type":"deeper","target":"software-supply-chain-security"},{"type":"adjacent","target":"accelerate-software-delivery"},{"type":"governed-by","target":"govern-developer-platform-at-scale"}],"sources":[{"title":"Supply chain security","url":"https://docs.github.com/en/code-security/concepts/supply-chain-security"},{"title":"Securing your end-to-end supply chain","url":"https://docs.github.com/en/code-security/tutorials/implement-supply-chain-best-practices/end-to-end-supply-chain-overview"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>The software supply chain includes the identities, source, dependencies, automation, and artifacts involved in producing software. Security controls are more effective when findings appear in the same workflows where developers can understand and remediate them.\u003c/p>\n\u003ch2>Business value\u003c/h2>\n\u003cul>\n\u003cli>Earlier visibility into vulnerable code, leaked credentials, and dependencies\u003c/li>\n\u003cli>Clearer prioritization across repositories and teams\u003c/li>\n\u003cli>Reduced hand-off friction between development and security\u003c/li>\n\u003cli>Better evidence about how released software was produced\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Establish ownership for triage and remediation before enabling alerts broadly.\u003c/li>\n\u003cli>Protect build identities and workflow dependencies as well as application code.\u003c/li>\n\u003cli>Use risk and business context to prioritize findings.\u003c/li>\n\u003c/ul>\n","file":"content/topics/business/reduce-software-supply-chain-risk.md"},{"id":"scale-collaboration-and-reuse","title":"Scale collaboration and reuse","type":"outcome","summary":"Make software, knowledge, and proven solutions discoverable across organizational boundaries so teams can collaborate instead of repeatedly solving the same problems.","depth":"overview","audiences":["engineering-leader","developer","platform-engineer"],"intents":["establish-inner-source","improve-developer-onboarding"],"maturity":["exploring","adopting"],"helps_with":["Reduced duplication","Faster discovery and reuse","Shared engineering practices"],"enabled_by":["Repositories","Pull requests","Issues","Projects","Internal repositories"],"relationships":[{"type":"deeper","target":"inner-source-collaboration"},{"type":"adjacent","target":"cloud-development-environments"},{"type":"governed-by","target":"govern-developer-platform-at-scale"}],"sources":[{"title":"Using innersource in your enterprise","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-best-practices/use-innersource"},{"title":"Planning and tracking work for your team or project","url":"https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/planning-and-tracking-work-for-your-team-or-project"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>As organizations grow, valuable code and expertise become harder to find. Inner-source practices and shared collaboration workflows make reusable work visible while preserving clear ownership and contribution paths.\u003c/p>\n\u003ch2>Business value\u003c/h2>\n\u003cul>\n\u003cli>Less duplicated engineering effort\u003c/li>\n\u003cli>Faster access to internal expertise and reusable components\u003c/li>\n\u003cli>More consistent contribution and review practices\u003c/li>\n\u003cli>Easier movement of people between teams and projects\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Discoverability without documentation rarely produces meaningful reuse.\u003c/li>\n\u003cli>Shared components need maintainers, contribution rules, and support expectations.\u003c/li>\n\u003cli>Repository visibility must reflect data sensitivity and external collaboration needs.\u003c/li>\n\u003c/ul>\n","file":"content/topics/business/scale-collaboration-and-reuse.md"},{"id":"ai-assisted-development","title":"AI-assisted development","type":"capability","summary":"Apply contextual AI assistance across understanding, implementation, testing, review, and other software-development tasks.","depth":"intermediate","audiences":["developer","engineering-leader","platform-engineer"],"intents":["adopt-ai-assisted-development","improve-developer-experience"],"maturity":["exploring","adopting"],"helps_with":["Code understanding","Implementation assistance","Review and testing support"],"enabled_by":["GitHub Copilot","Copilot Chat","Copilot coding agent","Custom instructions and skills"],"relationships":[{"type":"prerequisite","target":"increase-developer-productivity-with-ai"},{"type":"adjacent","target":"continuous-delivery-automation"},{"type":"governed-by","target":"enterprise-governance"}],"sources":[{"title":"What is GitHub Copilot?","url":"https://docs.github.com/en/copilot/get-started/what-is-github-copilot"},{"title":"About agent skills","url":"https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Developers spend significant time navigating code, learning unfamiliar systems, writing routine changes, and moving feedback through review. Contextual assistance can reduce that friction when it is integrated into established engineering practices.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>Developers need to understand unfamiliar repositories or languages.\u003c/li>\n\u003cli>Teams want assistance with implementation, tests, documentation, or review.\u003c/li>\n\u003cli>Repeated tasks benefit from repository instructions, prompts, or reusable skills.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Measure impact through engineering outcomes as well as feature usage.\u003c/li>\n\u003cli>Keep human review proportionate to the risk of the change.\u003c/li>\n\u003cli>Give Copilot concise, maintained repository context rather than task-specific clutter.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/ai-assisted-development.md"},{"id":"cloud-development-environments","title":"Cloud development environments","type":"capability","summary":"Give developers secure, reproducible environments that are ready to use without lengthy local setup.","depth":"intermediate","audiences":["developer","platform-engineer"],"intents":["improve-developer-onboarding","standardize-development-environments"],"maturity":["exploring","adopting"],"helps_with":["Faster onboarding","Environment consistency","Remote development"],"enabled_by":["GitHub Codespaces","Development containers","Repository configuration"],"relationships":[{"type":"prerequisite","target":"scale-collaboration-and-reuse"},{"type":"adjacent","target":"ai-assisted-development"},{"type":"governed-by","target":"enterprise-governance"}],"sources":[{"title":"GitHub Codespaces documentation","url":"https://docs.github.com/en/codespaces"},{"title":"Introduction to dev containers","url":"https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/introduction-to-dev-containers"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Repository-controlled environments reduce local configuration drift and shorten the path from gaining repository access to making a productive contribution.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>Development toolchains are complex or frequently changing.\u003c/li>\n\u003cli>Developers regularly join or switch projects.\u003c/li>\n\u003cli>Platform teams want a reusable development baseline.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Validate access to private corporate resources and development dependencies.\u003c/li>\n\u003cli>Establish machine sizing, lifecycle, and cost controls.\u003c/li>\n\u003cli>Define how secrets and user identity enter the environment.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/cloud-development-environments.md"},{"id":"continuous-delivery-automation","title":"Continuous delivery automation","type":"capability","summary":"Turn build, test, approval, and deployment practices into repeatable workflows that travel with the software they deliver.","depth":"intermediate","audiences":["developer","platform-engineer"],"intents":["standardize-ci-cd"],"maturity":["adopting","scaling"],"helps_with":["Repeatable delivery","Faster feedback","Consistent controls"],"enabled_by":["GitHub Actions","Reusable workflows","Environments","Runners"],"relationships":[{"type":"prerequisite","target":"accelerate-software-delivery"},{"type":"adjacent","target":"software-supply-chain-security"},{"type":"governed-by","target":"enterprise-governance"}],"sources":[{"title":"GitHub Actions documentation","url":"https://docs.github.com/en/actions"},{"title":"Reuse workflows","url":"https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Repository-native automation lets teams review delivery logic with application code while platform teams provide reusable building blocks and policy boundaries.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>Teams maintain different implementations of the same delivery process.\u003c/li>\n\u003cli>Manual release steps delay feedback or introduce avoidable errors.\u003c/li>\n\u003cli>The organization needs consistent checks before deployment.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Decide who owns shared workflows and how breaking changes are introduced.\u003c/li>\n\u003cli>Select runner models based on workload, network, trust, and scale requirements.\u003c/li>\n\u003cli>Protect workflow dependencies and deployment credentials.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/continuous-delivery-automation.md"},{"id":"enterprise-governance","title":"Enterprise governance","type":"capability","summary":"Manage identity, policies, administrative responsibility, and auditability consistently across GitHub organizations and repositories.","depth":"intermediate","audiences":["platform-engineer","security-leader","engineering-leader"],"intents":["govern-github-enterprise","meet-compliance-requirements"],"maturity":["adopting","scaling"],"helps_with":["Policy consistency","Identity lifecycle management","Delegated administration","Audit evidence"],"enabled_by":["Enterprise accounts","Organizations and teams","Enterprise roles and policies","Audit logs"],"relationships":[{"type":"prerequisite","target":"govern-developer-platform-at-scale"},{"type":"adjacent","target":"software-supply-chain-security"},{"type":"adjacent","target":"inner-source-collaboration"}],"sources":[{"title":"Enterprise fundamentals","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-fundamentals"},{"title":"Setting policies for your enterprise","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/enforcing-policies"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Governance establishes shared boundaries and decision rights across a platform used by many autonomous teams. It combines technical controls with ownership and operating practices.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>Multiple organizations need consistent identity and security controls.\u003c/li>\n\u003cli>Administrative responsibility must be delegated without excessive privilege.\u003c/li>\n\u003cli>Internal or external assurance depends on traceable platform activity.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Decide which controls must be centralized and which can remain local.\u003c/li>\n\u003cli>Align organization structure with ownership without creating unnecessary silos.\u003c/li>\n\u003cli>Stream or retain audit data according to the organization's evidence needs.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/enterprise-governance.md"},{"id":"inner-source-collaboration","title":"Inner-source collaboration","type":"capability","summary":"Apply open-source collaboration practices inside an organization so employees can discover, use, and contribute to shared software.","depth":"intermediate","audiences":["developer","engineering-leader","platform-engineer"],"intents":["establish-inner-source","improve-developer-onboarding"],"maturity":["adopting","scaling"],"helps_with":["Internal discovery","Software reuse","Cross-team contribution"],"enabled_by":["Internal repositories","Repository documentation","Pull requests","CODEOWNERS"],"relationships":[{"type":"prerequisite","target":"scale-collaboration-and-reuse"},{"type":"adjacent","target":"cloud-development-environments"},{"type":"governed-by","target":"enterprise-governance"}],"sources":[{"title":"Using innersource in your enterprise","url":"https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-best-practices/use-innersource"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Repository visibility creates the possibility of reuse, but effective inner source also needs searchable documentation, clear maintainers, and contribution practices that welcome changes from outside the owning team.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>Teams repeatedly create similar services or libraries.\u003c/li>\n\u003cli>Expertise is concentrated in a small number of teams.\u003c/li>\n\u003cli>Developers struggle to discover approved internal solutions.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Define support and maintenance expectations for shared components.\u003c/li>\n\u003cli>Make contribution guidance visible where developers encounter the code.\u003c/li>\n\u003cli>Preserve tighter controls for sensitive repositories.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/inner-source-collaboration.md"},{"id":"software-supply-chain-security","title":"Software supply-chain security","type":"capability","summary":"Protect the identities, code, dependencies, workflows, and artifacts involved in producing and distributing software.","depth":"intermediate","audiences":["security-leader","platform-engineer","developer"],"intents":["secure-software-supply-chain"],"maturity":["adopting","scaling"],"helps_with":["Vulnerability detection","Secret protection","Dependency visibility","Build integrity"],"enabled_by":["Code scanning","Secret scanning and push protection","Dependency graph and Dependabot","Artifact attestations"],"relationships":[{"type":"prerequisite","target":"reduce-software-supply-chain-risk"},{"type":"adjacent","target":"continuous-delivery-automation"},{"type":"governed-by","target":"enterprise-governance"}],"sources":[{"title":"Supply chain security","url":"https://docs.github.com/en/code-security/concepts/supply-chain-security"},{"title":"Best practices for securing your build system","url":"https://docs.github.com/en/code-security/tutorials/implement-supply-chain-best-practices/securing-builds"}],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Why it matters\u003c/h2>\n\u003cp>Attackers can target any trusted part of the path from contributor account to released artifact. A complete approach therefore covers more than source scanning.\u003c/p>\n\u003ch2>Useful when\u003c/h2>\n\u003cul>\n\u003cli>The organization consumes open-source dependencies at scale.\u003c/li>\n\u003cli>Credentials or tokens can enter repositories and build logs.\u003c/li>\n\u003cli>Builds and artifacts require stronger provenance and integrity evidence.\u003c/li>\n\u003c/ul>\n\u003ch2>Considerations\u003c/h2>\n\u003cul>\n\u003cli>Assign remediation ownership before creating alert volume.\u003c/li>\n\u003cli>Secure actions and build identities as third-party dependencies.\u003c/li>\n\u003cli>Connect risk prioritization to application and business context.\u003c/li>\n\u003c/ul>\n","file":"content/topics/capabilities/software-supply-chain-security.md"}],"tours":[{"id":"improve-developer-onboarding","title":"Improve developer onboarding","type":"intent","summary":"Follow a path from discoverable internal work to a ready-to-use environment and contextual AI assistance within governed boundaries.","audiences":["platform-engineer","engineering-leader"],"intents":["improve-developer-onboarding"],"maturity":["exploring","adopting"],"depth":"overview","steps":[{"card":"scale-collaboration-and-reuse","reason":"Start with the organizational outcome and the cost of fragmented knowledge."},{"card":"inner-source-collaboration","reason":"Make projects, documentation, ownership, and contribution paths discoverable."},{"card":"cloud-development-environments","reason":"Turn repository access into a consistent working environment."},{"card":"ai-assisted-development","reason":"Help developers understand and contribute to unfamiliar code more quickly."},{"card":"enterprise-governance","reason":"Scale the experience within consistent identity, policy, and audit boundaries."}],"content_gaps":[],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Tour outcome\u003c/h2>\n\u003cp>The reader can explain onboarding as a connected developer-experience journey rather than a collection of setup documents and isolated tools.\u003c/p>\n","file":"content/tours/intents/improve-developer-onboarding.md"},{"id":"standardize-ci-cd","title":"Standardize CI/CD","type":"intent","summary":"Connect delivery outcomes to reusable automation, supply-chain protection, and enterprise governance.","audiences":["platform-engineer","engineering-leader"],"intents":["standardize-ci-cd"],"maturity":["adopting","scaling"],"depth":"intermediate","steps":[{"card":"accelerate-software-delivery","reason":"Establish the business outcome and success criteria before choosing implementation mechanisms."},{"card":"continuous-delivery-automation","reason":"Introduce the reusable automation capability that creates consistency."},{"card":"software-supply-chain-security","reason":"Protect source, workflows, dependencies, credentials, and artifacts in the delivery path."},{"card":"enterprise-governance","reason":"Define policy, ownership, identity, and audit boundaries for scale."}],"content_gaps":["Runner strategy decision card","Reusable workflow operating model pattern"],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Tour outcome\u003c/h2>\n\u003cp>The reader can frame CI/CD standardization as a platform operating model, not merely a workflow migration.\u003c/p>\n","file":"content/tours/intents/standardize-ci-cd.md"},{"id":"platform-engineer","title":"GitHub for the platform engineer","type":"role","summary":"Explore the capabilities and responsibilities involved in making GitHub a secure, reusable, and scalable internal developer platform.","audiences":["platform-engineer"],"intents":["build-internal-developer-platform"],"maturity":["exploring","adopting","scaling"],"depth":"overview","steps":[{"card":"govern-developer-platform-at-scale","reason":"Begin with the enterprise boundaries and responsibilities of the platform."},{"card":"scale-collaboration-and-reuse","reason":"Establish discoverability and reuse as platform outcomes."},{"card":"cloud-development-environments","reason":"Provide a consistent entry point into development work."},{"card":"continuous-delivery-automation","reason":"Turn delivery practices into reusable paved roads."},{"card":"software-supply-chain-security","reason":"Integrate security across code, automation, and artifacts."},{"card":"ai-assisted-development","reason":"Extend the platform experience with governed contextual assistance."}],"content_gaps":["Platform metrics capability card"],"reviewed":"2026-07-21","status":"draft","bodyHtml":"\u003ch2>Tour outcome\u003c/h2>\n\u003cp>The reader gains a coherent view of platform engineering responsibilities across governance, developer experience, automation, security, and AI assistance.\u003c/p>\n","file":"content/tours/roles/platform-engineer.md"}]}</script>
+  <script>
+    const data = JSON.parse(document.getElementById("atlas-data").textContent);
+    const cardsById = new Map(data.cards.map(card => [card.id, card]));
+    const navigation = document.getElementById("navigation");
+    const content = document.getElementById("content");
+    const search = document.getElementById("search");
+    const cardsMode = document.getElementById("cardsMode");
+    const toursMode = document.getElementById("toursMode");
+    const relationshipLabels = {
+      "deeper": "Go deeper ↓",
+      "adjacent": "Move sideways →",
+      "prerequisite": "Required first ↑",
+      "governed-by": "Governed by ◇",
+      "comparison": "Compare ↔"
+    };
+    let mode = "cards";
+    let selectedId = data.cards.find(card => card.type === "outcome")?.id ?? data.cards[0]?.id;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;" })[char]);
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      cardsMode.classList.toggle("active", mode === "cards");
+      toursMode.classList.toggle("active", mode === "tours");
+      selectedId = mode === "cards" ? (data.cards.find(card => card.type === "outcome")?.id ?? data.cards[0]?.id) : data.tours[0]?.id;
+      search.value = "";
+      render();
+    }
+
+    function filteredItems() {
+      const query = search.value.trim().toLowerCase();
+      const items = mode === "cards" ? data.cards : data.tours;
+      if (!query) return items;
+      return items.filter(item => [item.title, item.summary, item.type, ...(item.audiences ?? []), ...(item.intents ?? [])].join(" ").toLowerCase().includes(query));
+    }
+
+    function renderNavigation() {
+      const items = filteredItems();
+      if (!items.length) {
+        navigation.innerHTML = '<div class="empty">No matching content</div>';
+        return;
+      }
+      if (!items.some(item => item.id === selectedId)) selectedId = items[0].id;
+      const groups = mode === "cards"
+        ? [["Business outcomes", items.filter(item => item.type === "outcome")], ["Capabilities and detail", items.filter(item => item.type !== "outcome")]]
+        : [["Guided tours", items]];
+      navigation.innerHTML = groups.filter(([, groupItems]) => groupItems.length).map(([title, groupItems]) => `
+        <div class="nav-title">${escapeHtml(title)}</div>
+        <div class="nav-list">${groupItems.map(item => `<button type="button" data-select="${escapeHtml(item.id)}" class="${item.id === selectedId ? "active" : ""}">${escapeHtml(item.title)}</button>`).join("")}</div>
+      `).join("");
+    }
+
+    function sourceLinks(item) {
+      if (!item.sources?.length) return "";
+      return `<div class="sources"><strong>Sources:</strong> ${item.sources.map(source => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title)}</a>`).join(" · ")}<br>Reviewed ${escapeHtml(item.reviewed)} · ${escapeHtml(item.status)}</div>`;
+    }
+
+    function renderCard(card) {
+      const relations = (card.relationships ?? []).map(relation => {
+        const target = cardsById.get(relation.target);
+        if (!target) return "";
+        return `<div class="relationship"><span>${escapeHtml(relationshipLabels[relation.type] ?? relation.type)}</span><button type="button" data-open-card="${escapeHtml(target.id)}">${escapeHtml(target.title)}</button></div>`;
+      }).join("");
+      content.innerHTML = `<div class="breadcrumb">Platform map / ${escapeHtml(card.type)}</div><article class="card">
+        <div class="meta"><span class="badge">${escapeHtml(card.type)}</span><span>${escapeHtml(card.depth)} · 2–5 min</span></div>
+        <h1>${escapeHtml(card.title)}</h1><p class="summary">${escapeHtml(card.summary)}</p>
+        ${card.helps_with?.length ? `<div class="section-label">Helps with</div><div class="tags">${card.helps_with.map(value => `<span class="badge">${escapeHtml(value)}</span>`).join("")}</div>` : ""}
+        ${card.enabled_by?.length ? `<div class="section-label">Enabled by</div><div>${card.enabled_by.map(escapeHtml).join(" · ")}</div>` : ""}
+        <div class="body">${card.bodyHtml}</div>
+        ${relations ? `<div class="section-label">Explore next</div><div class="relationships">${relations}</div>` : ""}
+        ${sourceLinks(card)}
+      </article>`;
+    }
+
+    function renderTour(tour) {
+      const steps = (tour.steps ?? []).map((step, index) => {
+        const card = cardsById.get(step.card);
+        return `<div class="tour-step"><span class="step-number">${index + 1}</span><div><button type="button" data-open-card="${escapeHtml(card?.id)}">${escapeHtml(card?.title ?? step.card)}</button><p>${escapeHtml(step.reason)}</p></div></div>`;
+      }).join("");
+      content.innerHTML = `<div class="breadcrumb">Guided tours / ${escapeHtml(tour.type)}</div><article class="card">
+        <div class="meta"><span class="badge">${escapeHtml(tour.type)} tour</span><span>${escapeHtml(tour.depth)} · ${tour.steps?.length ?? 0} steps</span></div>
+        <h1>${escapeHtml(tour.title)}</h1><p class="summary">${escapeHtml(tour.summary)}</p>
+        <div class="body">${tour.bodyHtml}</div>
+        <div class="section-label">Tour route</div>${steps}
+        ${tour.content_gaps?.length ? `<div class="section-label">Content gaps</div><ul>${tour.content_gaps.map(gap => `<li>${escapeHtml(gap)}</li>`).join("")}</ul>` : ""}
+        <div class="sources">Reviewed ${escapeHtml(tour.reviewed)} · ${escapeHtml(tour.status)}</div>
+      </article>`;
+    }
+
+    function render() {
+      renderNavigation();
+      const item = (mode === "cards" ? data.cards : data.tours).find(candidate => candidate.id === selectedId);
+      if (!item) content.innerHTML = '<div class="empty">Select an item to begin.</div>';
+      else if (mode === "cards") renderCard(item);
+      else renderTour(item);
+    }
+
+    navigation.addEventListener("click", event => {
+      const button = event.target.closest("[data-select]");
+      if (!button) return;
+      selectedId = button.dataset.select;
+      render();
+    });
+    content.addEventListener("click", event => {
+      const button = event.target.closest("[data-open-card]");
+      if (!button?.dataset.openCard) return;
+      mode = "cards";
+      cardsMode.classList.add("active");
+      toursMode.classList.remove("active");
+      selectedId = button.dataset.openCard;
+      search.value = "";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    cardsMode.addEventListener("click", () => setMode("cards"));
+    toursMode.addEventListener("click", () => setMode("tours"));
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
